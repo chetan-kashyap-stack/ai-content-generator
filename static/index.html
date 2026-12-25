@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PenAI | AI content generator</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+  <section id="auth" class="auth hidden">
+    <div class="auth-card">
+      <h1>PenAI</h1>
+      <p class="muted">Write blog posts, emails, captions and more with AI.</p>
+      <div class="tabs">
+        <button type="button" id="tab-login" class="active">Login</button>
+        <button type="button" id="tab-signup">Sign up</button>
+      </div>
+      <form id="auth-form">
+        <input id="name" class="hidden" placeholder="Your name" autocomplete="name">
+        <input id="email" type="email" placeholder="Email" required autocomplete="email">
+        <input id="password" type="password" placeholder="Password (6+ characters)" required minlength="6" autocomplete="current-password">
+        <button id="auth-submit" class="primary" type="submit">Login</button>
+        <p id="auth-error" class="error" role="alert"></p>
+      </form>
+    </div>
+  </section>
+
+  <div id="app" class="layout hidden">
+    <aside class="sidebar">
+      <h2 class="brand">PenAI</h2>
+      <nav>
+        <button class="nav active" data-view="dashboard">Dashboard</button>
+        <button class="nav" data-view="create">Create content</button>
+        <button class="nav" data-view="history">History</button>
+        <button class="nav" data-view="talk">Talk to PenAI</button>
+      </nav>
+      <div class="side-foot">
+        <p id="user-name" class="strong"></p>
+        <p id="ai-mode" class="muted small"></p>
+        <button id="logout" class="ghost">Log out</button>
+      </div>
+    </aside>
+
+    <main>
+      <section id="view-dashboard" class="view">
+        <h1>Dashboard</h1>
+        <div id="stats" class="stats"></div>
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Content by type</h3>
+            <div id="by-type"></div>
+          </div>
+          <div class="panel">
+            <h3>Last 7 days</h3>
+            <div id="daily" class="daily"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-create" class="view hidden">
+        <h1>Create content</h1>
+        <div class="panel">
+          <div class="row3">
+            <label>Content type<select id="type"></select></label>
+            <label>Tone<select id="tone"></select></label>
+            <label>Language<select id="language"></select></label>
+          </div>
+          <label>What should it be about?
+            <textarea id="prompt" rows="5" maxlength="2000" placeholder="Example: Launch announcement for a budget travel app aimed at college students"></textarea>
+          </label>
+          <div class="actions">
+            <button id="generate" class="primary">Generate</button>
+            <span id="gen-error" class="error" role="alert"></span>
+          </div>
+        </div>
+
+        <div id="result" class="panel hidden">
+          <div class="result-head">
+            <h3>Result <span class="muted small">(you can edit it)</span></h3>
+            <span id="word-count" class="muted small"></span>
+          </div>
+          <textarea id="output" rows="14"></textarea>
+          <div class="actions">
+            <button id="regenerate" class="secondary">Regenerate</button>
+            <button id="save-edit" class="secondary">Save edits</button>
+            <button id="copy" class="secondary">Copy</button>
+            <button id="download" class="secondary">Download .txt</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-history" class="view hidden">
+        <h1>History</h1>
+        <div class="filters">
+          <input id="search" type="search" placeholder="Search your content">
+          <select id="filter-type"></select>
+        </div>
+        <div id="history-list"></div>
+      </section>
+
+      <section id="view-talk" class="view hidden">
+        <h1>Talk to PenAI</h1>
+        <div class="talk-grid">
+          <div class="panel avatar-panel">
+            <svg id="avatar" class="avatar idle" viewBox="0 0 200 190" role="img" aria-label="PenAI avatar">
+              <line x1="100" y1="24" x2="100" y2="46" class="av-line"/>
+              <circle cx="100" cy="16" r="9" class="av-lamp"/>
+              <rect x="22" y="86" width="14" height="38" rx="7" class="av-ear"/>
+              <rect x="164" y="86" width="14" height="38" rx="7" class="av-ear"/>
+              <rect x="35" y="46" width="130" height="124" rx="36" class="av-head"/>
+              <g class="av-eye"><circle cx="76" cy="98" r="16" class="av-white"/><circle cx="76" cy="98" r="7" class="av-pupil"/></g>
+              <g class="av-eye"><circle cx="124" cy="98" r="16" class="av-white"/><circle cx="124" cy="98" r="7" class="av-pupil"/></g>
+              <path d="M74 132 Q100 154 126 132" class="av-smile"/>
+              <ellipse id="av-mouth" cx="100" cy="140" rx="22" ry="12" class="av-mouth"/>
+            </svg>
+            <p id="av-status" class="muted">Tap the mic and start talking</p>
+            <label>Language<select id="talk-lang"></select></label>
+            <label class="check"><input type="checkbox" id="speak-toggle" checked> Speak replies</label>
+          </div>
+
+          <div class="panel chat-panel">
+            <div id="chat-log" class="chat-log"></div>
+            <p id="live-text" class="live"></p>
+            <div class="chat-input">
+              <button id="mic" class="mic" type="button" aria-label="Start or stop listening" title="Start or stop listening">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+              </button>
+              <input id="talk-input" placeholder="Or type here and press Enter" autocomplete="off">
+              <button id="talk-send" class="secondary" type="button">Send</button>
+            </div>
+            <div class="actions">
+              <button id="talk-stop" class="secondary" type="button">Stop speaking</button>
+              <button id="talk-clear" class="secondary" type="button">Clear chat</button>
+              <span id="talk-error" class="error" role="alert"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/static/app.js"></script>
+  <script src="/static/voice.js"></script>
+</body>
+</html>
